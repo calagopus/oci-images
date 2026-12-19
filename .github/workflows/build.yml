@@ -74,6 +74,7 @@ jobs:
       python: ${{ steps.changes.outputs.python }}
       rust: ${{ steps.changes.outputs.rust }}
       steamcmd: ${{ steps.changes.outputs.steamcmd }}
+      steamcmd_runtimes: ${{ steps.changes.outputs.steamcmd_runtimes }}
       wine: ${{ steps.changes.outputs.wine }}
     steps:
       - name: Checkout sources
@@ -106,7 +107,8 @@ jobs:
           for image in base installers bun deno dotnet go java nodejs php python rust wine; do
             output "$image" "^${image}/|^\.github/workflows/${image}\.yml$"
           done
-          output steamcmd "^steamcmd/|^\.github/workflows/steamcmd(-runtimes)?\.yml$"
+          output steamcmd "^steamcmd/(debian/|ubuntu/|entrypoint\.d/|[^/]+$)|^\.github/workflows/steamcmd\.yml$"
+          output steamcmd_runtimes "^steamcmd/|^\.github/workflows/steamcmd-runtimes\.yml$"
           for os in alpine debian ubuntu; do
             output "base_${os}" "^base/${os}/|^base/[^/]+$|^\.github/workflows/base\.yml$"
           done
@@ -233,7 +235,7 @@ jobs:
       - changes
       - base
       - steamcmd
-    if: ${{ !cancelled() && needs.base.result != 'failure' && needs.steamcmd.result != 'failure' && (needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.base_debian == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && needs.steamcmd.result != 'failure' && (needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.steamcmd_runtimes == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/steamcmd-runtimes.yml
     secrets: inherit
 
