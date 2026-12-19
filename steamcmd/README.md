@@ -13,7 +13,7 @@ For game servers that are installed and updated through SteamCMD.
 SteamCMD is a 32-bit x86 program, so there are only `amd64` images.
 
 - **Debian and Ubuntu** add the 32-bit libraries that Steam game servers need. Ubuntu has newer system libraries, for servers that need them.
-- **.NET** adds the .NET 8, 9 and 10 runtimes with ASP.NET Core, for servers written in .NET. It has no .NET SDK.
+- **.NET** adds the .NET 8, 9, 10 and 11 runtimes with ASP.NET Core, for servers written in .NET. It has no .NET SDK.
 - **Proton** adds the latest GE-Proton for Windows game servers, which are started with `proton run`, and `rcon`.
 - **Sniper** is Valve's Steam Runtime 3, which Counter-Strike 2 is built for, with the same entrypoint as the other images.
 
