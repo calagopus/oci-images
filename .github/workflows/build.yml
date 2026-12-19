@@ -60,6 +60,9 @@ jobs:
       contents: read
     outputs:
       base: ${{ steps.changes.outputs.base }}
+      base_alpine: ${{ steps.changes.outputs.base_alpine }}
+      base_debian: ${{ steps.changes.outputs.base_debian }}
+      base_ubuntu: ${{ steps.changes.outputs.base_ubuntu }}
       installers: ${{ steps.changes.outputs.installers }}
       bun: ${{ steps.changes.outputs.bun }}
       deno: ${{ steps.changes.outputs.deno }}
@@ -93,12 +96,19 @@ jobs:
             all=false
             changed=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- . ':!*.md')
           fi
-          for image in base installers bun deno dotnet go java nodejs php python rust steamcmd wine; do
-            if [ "$all" = "true" ] || grep -q -e "^${image}/" -e "^\.github/actions/" -e "^\.github/workflows/" <<< "$changed"; then
-              echo "${image}=true" >> "$GITHUB_OUTPUT"
+          output() {
+            if [ "$all" = "true" ] || grep -q -E -e "$2" -e "^\.github/actions/" <<< "$changed"; then
+              echo "$1=true" >> "$GITHUB_OUTPUT"
             else
-              echo "${image}=false" >> "$GITHUB_OUTPUT"
+              echo "$1=false" >> "$GITHUB_OUTPUT"
             fi
+          }
+          for image in base installers bun deno dotnet go java nodejs php python rust wine; do
+            output "$image" "^${image}/|^\.github/workflows/${image}\.yml$"
+          done
+          output steamcmd "^steamcmd/|^\.github/workflows/steamcmd(-runtimes)?\.yml$"
+          for os in alpine debian ubuntu; do
+            output "base_${os}" "^base/${os}/|^base/[^/]+$|^\.github/workflows/base\.yml$"
           done
 
   base:
@@ -123,7 +133,7 @@ jobs:
       - changes
       - base
       - installers
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.bun == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.bun == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/bun.yml
     secrets: inherit
 
@@ -133,7 +143,7 @@ jobs:
       - changes
       - base
       - bun
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.deno == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.deno == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/deno.yml
     secrets: inherit
 
@@ -143,7 +153,7 @@ jobs:
       - changes
       - base
       - deno
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.dotnet == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.dotnet == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/dotnet.yml
     secrets: inherit
 
@@ -153,7 +163,7 @@ jobs:
       - changes
       - base
       - dotnet
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.go == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.go == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/go.yml
     secrets: inherit
 
@@ -163,7 +173,7 @@ jobs:
       - changes
       - base
       - go
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.java == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.java == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/java.yml
     secrets: inherit
 
@@ -173,7 +183,7 @@ jobs:
       - changes
       - base
       - java
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.nodejs == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.nodejs == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/nodejs.yml
     secrets: inherit
 
@@ -183,7 +193,7 @@ jobs:
       - changes
       - base
       - nodejs
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.php == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.php == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/php.yml
     secrets: inherit
 
@@ -193,7 +203,7 @@ jobs:
       - changes
       - base
       - php
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.python == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.python == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/python.yml
     secrets: inherit
 
@@ -203,7 +213,7 @@ jobs:
       - changes
       - base
       - python
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/rust.yml
     secrets: inherit
 
@@ -213,7 +223,7 @@ jobs:
       - changes
       - base
       - rust
-    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && (needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.base_debian == 'true' || needs.changes.outputs.base_ubuntu == 'true') }}
     uses: ./.github/workflows/steamcmd.yml
     secrets: inherit
 
@@ -223,7 +233,7 @@ jobs:
       - changes
       - base
       - steamcmd
-    if: ${{ !cancelled() && needs.base.result != 'failure' && needs.steamcmd.result != 'failure' && (needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && needs.steamcmd.result != 'failure' && (needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/steamcmd-runtimes.yml
     secrets: inherit
 
@@ -234,6 +244,6 @@ jobs:
       - base
       - steamcmd
       - steamcmd-runtimes
-    if: ${{ !cancelled() && needs.base.result != 'failure' && needs.steamcmd.result != 'failure' && (needs.changes.outputs.wine == 'true' || needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.base == 'true') }}
+    if: ${{ !cancelled() && needs.base.result != 'failure' && needs.steamcmd.result != 'failure' && (needs.changes.outputs.wine == 'true' || needs.changes.outputs.steamcmd == 'true' || needs.changes.outputs.base_debian == 'true') }}
     uses: ./.github/workflows/wine.yml
     secrets: inherit
